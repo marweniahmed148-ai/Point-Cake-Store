@@ -17,7 +17,11 @@ const fillings = [
   { id: "chocolate", ar: "الشوكولاتة", en: "Chocolate" }
 ];
 
-const fillingProducts = new Set(["red-heart", "ribbon", "double-cream"]);
+const fillingProducts = new Set(
+  products
+    .filter((product) => !["lemon", "vanilla"].includes(product.id))
+    .map((product) => product.id)
+);
 
 const sizes = [
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
