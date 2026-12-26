@@ -8,11 +8,16 @@ const products = [
   { id: "red-heart", ar: "Red Heart", en: "Red Heart", image: "assets/red-heart-cake.jpeg" },
   { id: "ribbon", ar: "Ribbon Cake", en: "Ribbon Cake", image: "assets/ribbon-cake.jpeg" },
   { id: "double-cream", ar: "Double Cream", en: "Double Cream", image: "assets/double-cream-cake.jpeg" },
-  { id: "red-velvet", ar: "Red Velvet", en: "Red Velvet", image: "assets/red-velvet.jpeg" },
-  { id: "rocher", ar: "كيكة روشيه", en: "Rocher Cake" },
-  { id: "kinder", ar: "كيكة كيندر", en: "Kinder Cake" },
-  { id: "chocolate", ar: "كيكة الشوكولاتة", en: "Chocolate Cake" }
+  { id: "red-velvet", ar: "Red Velvet", en: "Red Velvet", image: "assets/red-velvet.jpeg" }
 ];
+
+const fillings = [
+  { id: "rocher", ar: "روشيه", en: "Rocher" },
+  { id: "kinder", ar: "كيندر", en: "Kinder" },
+  { id: "chocolate", ar: "الشوكولاتة", en: "Chocolate" }
+];
+
+const fillingProducts = new Set(["red-heart", "ribbon", "double-cream"]);
 
 const sizes = [
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
@@ -55,7 +60,8 @@ const translations = {
     phone: "رقم الجوال", address: "العنوان", payment: "الدفع", transfer: "تحويل بنكي",
     cod: "الدفع عند الاستلام", inscription: "العبارة", notes: "ملاحظات",
     photoReminder: "لدي صورة تصميم سأرفقها هنا في المحادثة.",
-    priceSmall: "59 ر.س", priceMedium: "89 ر.س", priceLarge: "120–145 ر.س"
+    priceSmall: "59 ر.س", priceMedium: "89 ر.س", priceLarge: "120–145 ر.س",
+    labelFilling: "الحشوة", filling: "الحشوة"
   },
   en: {
     announcement: "Delivery across Buraydah for SAR 15 | Order at least one day ahead",
@@ -91,7 +97,8 @@ const translations = {
     phone: "Phone", address: "Address", payment: "Payment", transfer: "Bank transfer",
     cod: "Cash on delivery", inscription: "Cake message", notes: "Notes",
     photoReminder: "I have a design reference photo to attach in this chat.",
-    priceSmall: "SAR 59", priceMedium: "SAR 89", priceLarge: "SAR 120–145"
+    priceSmall: "SAR 59", priceMedium: "SAR 89", priceLarge: "SAR 120–145",
+    labelFilling: "Filling", filling: "Filling"
   }
 };
 
@@ -103,6 +110,8 @@ const dialog = document.querySelector("#order-dialog");
 const orderForm = document.querySelector("#order-form");
 const dateInput = document.querySelector("#delivery-date");
 const imageInput = document.querySelector("#reference-image");
+const fillingField = document.querySelector("#filling-field");
+const fillingSelect = document.querySelector("#filling-select");
 
 function text(key) {
   return translations[language][key];
@@ -141,6 +150,7 @@ function renderProducts() {
 function renderOptions() {
   const selectedProduct = productSelect.value;
   const selectedSize = sizeSelect.value;
+  const selectedFilling = fillingSelect.value;
   productSelect.innerHTML = `<option value="custom">${text("chooseProduct")}</option>` +
     products.map((product) => `<option value="${product.id}">${productName(product)}</option>`).join("");
   if ([...productSelect.options].some((option) => option.value === selectedProduct)) {
@@ -150,7 +160,21 @@ function renderOptions() {
     `<option value="${size.id}">${sizeName(size)} · ${size.min === size.max ? size.min : `${size.min}–${size.max}`} ${text("sar")}</option>`
   ).join("");
   if ([...sizeSelect.options].some((option) => option.value === selectedSize)) sizeSelect.value = selectedSize;
+  fillingSelect.innerHTML = fillings.map((filling) =>
+    `<option value="${filling.id}">${filling[language]}</option>`
+  ).join("");
+  if ([...fillingSelect.options].some((option) => option.value === selectedFilling)) {
+    fillingSelect.value = selectedFilling;
+  }
+  updateFillingVisibility();
   updateTotal();
+}
+
+function updateFillingVisibility() {
+  const visible = fillingProducts.has(productSelect.value);
+  fillingField.hidden = !visible;
+  fillingSelect.required = visible;
+  fillingSelect.disabled = !visible;
 }
 
 function updateTotal() {
@@ -168,6 +192,7 @@ function setDateMinimum() {
 
 function openOrder(productId = "custom") {
   productSelect.value = products.some((product) => product.id === productId) ? productId : "custom";
+  updateFillingVisibility();
   setDateMinimum();
   updateTotal();
   dialog.showModal();
@@ -199,6 +224,7 @@ dialog.addEventListener("click", (event) => {
 sizeSelect.addEventListener("change", updateTotal);
 productSelect.addEventListener("change", () => {
   const isCustom = productSelect.value === "custom";
+  updateFillingVisibility();
   document.querySelector("#reference-image").required = false;
   document.querySelector("#order-form [name='inscription']").required = false;
   if (isCustom) document.querySelector("#order-form [name='notes']").placeholder = language === "ar"
@@ -226,11 +252,15 @@ orderForm.addEventListener("submit", (event) => {
     ? `${size.min + DELIVERY_FEE}`
     : `${size.min + DELIVERY_FEE}–${size.max + DELIVERY_FEE}`;
   const paymentText = form.get("payment") === "transfer" ? text("transfer") : text("cod");
+  const filling = fillings.find((item) => item.id === form.get("filling"));
   const lines = [
     text("orderMessage"),
     `${text("product")}: ${product ? productName(product) : text("chooseProduct")}`,
     `${text("size")}: ${sizeName(size)}`,
     `${text("estimatedTotal")}: ${total} ${text("sar")}`,
+    filling && fillingProducts.has(form.get("product"))
+      ? `${text("filling")}: ${filling[language]}`
+      : "",
     `${text("date")}: ${form.get("date")}`,
     `${text("customer")}: ${form.get("customer")}`,
     `${text("phone")}: ${form.get("phone")}`,
