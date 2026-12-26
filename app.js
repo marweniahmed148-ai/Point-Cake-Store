@@ -7,7 +7,7 @@ const products = [
   { id: "vanilla", ar: "كيكة الفانيليا", en: "Vanilla Cake", image: "assets/vanilla-cake.jpeg" },
   { id: "red-heart", ar: "Red Heart", en: "Red Heart", image: "assets/red-heart-cake.jpeg" },
   { id: "ribbon", ar: "Ribbon Cake", en: "Ribbon Cake", image: "assets/ribbon-cake.jpeg" },
-  { id: "double-cream", ar: "Double Cream", en: "Double Cream" },
+  { id: "double-cream", ar: "Double Cream", en: "Double Cream", image: "assets/double-cream-cake.jpeg" },
   { id: "red-velvet", ar: "Red Velvet", en: "Red Velvet", image: "assets/red-velvet.jpeg" },
   { id: "rocher", ar: "كيكة روشيه", en: "Rocher Cake" },
   { id: "kinder", ar: "كيكة كيندر", en: "Kinder Cake" },
