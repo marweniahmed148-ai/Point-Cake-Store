@@ -8,13 +8,27 @@ const products = [
   { id: "red-heart", ar: "Red Heart", en: "Red Heart", image: "assets/red-heart-cake.jpeg" },
   { id: "ribbon", ar: "Ribbon Cake", en: "Ribbon Cake", image: "assets/ribbon-cake.jpeg" },
   { id: "double-cream", ar: "Double Cream", en: "Double Cream", image: "assets/double-cream-cake.jpeg" },
-  { id: "red-velvet", ar: "Red Velvet", en: "Red Velvet", image: "assets/red-velvet.jpeg" }
+  { id: "red-velvet", ar: "Red Velvet", en: "Red Velvet", image: "assets/red-velvet.jpeg" },
+  {
+    id: "cupcake",
+    ar: "كاب كيك",
+    en: "Cupcakes",
+    image: "assets/cupcake-box.jpeg",
+    price: 30,
+    arDescription: "بوكس يحتوي على 10 حبات ميني",
+    enDescription: "A mini box containing 10 cupcakes"
+  }
 ];
 
 const fillings = [
   { id: "rocher", ar: "روشيه", en: "Rocher" },
   { id: "kinder", ar: "كيندر", en: "Kinder" },
   { id: "chocolate", ar: "الشوكولاتة", en: "Chocolate" }
+];
+
+const cupcakeFillings = [
+  { id: "vanilla", ar: "فانيليا", en: "Vanilla" },
+  { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" }
 ];
 
 const fillingProducts = new Set(
@@ -24,6 +38,7 @@ const fillingProducts = new Set(
 );
 
 const sizes = [
+  { id: "mini", ar: "ميني - 10 حبات", en: "Mini - 10 pieces", min: 30, max: 30 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -134,16 +149,25 @@ function renderProducts() {
     const image = product.image
       ? `<img src="${product.image}" alt="${productName(product)}" loading="lazy">`
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
+    const description = product.id === "cupcake"
+      ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
+      : "";
+    const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
+    const sizePills = product.id === "cupcake"
+      ? `<span class="size-pill">${language === "ar" ? "ميني - 10 حبات" : "Mini - 10 pieces"} · ${price}</span>`
+      : `
+            <span class="size-pill">${text("priceSmall")}</span>
+            <span class="size-pill">${text("priceMedium")}</span>
+            <span class="size-pill">${text("priceLarge")}</span>`;
     return `
       <article class="product-card">
         <div class="product-image">${image}</div>
         <div class="product-content">
           <h3>${productName(product)}</h3>
-          <div class="product-price"><span>${text("from")}</span><strong>${text("priceSmall")}</strong></div>
+          ${description}
+          <div class="product-price"><span>${text("from")}</span><strong>${price}</strong></div>
           <div class="size-pills">
-            <span class="size-pill">${text("priceSmall")}</span>
-            <span class="size-pill">${text("priceMedium")}</span>
-            <span class="size-pill">${text("priceLarge")}</span>
+            ${sizePills}
           </div>
           <button class="button product-order" type="button" data-product="${product.id}">${text("orderButton")}</button>
         </div>
@@ -160,11 +184,15 @@ function renderOptions() {
   if ([...productSelect.options].some((option) => option.value === selectedProduct)) {
     productSelect.value = selectedProduct;
   }
-  sizeSelect.innerHTML = sizes.map((size) =>
+  const availableSizes = productSelect.value === "cupcake"
+    ? sizes.filter((size) => size.id === "mini")
+    : sizes.filter((size) => size.id !== "mini");
+  sizeSelect.innerHTML = availableSizes.map((size) =>
     `<option value="${size.id}">${sizeName(size)} · ${size.min === size.max ? size.min : `${size.min}–${size.max}`} ${text("sar")}</option>`
   ).join("");
   if ([...sizeSelect.options].some((option) => option.value === selectedSize)) sizeSelect.value = selectedSize;
-  fillingSelect.innerHTML = fillings.map((filling) =>
+  const availableFillings = productSelect.value === "cupcake" ? cupcakeFillings : fillings;
+  fillingSelect.innerHTML = availableFillings.map((filling) =>
     `<option value="${filling.id}">${filling[language]}</option>`
   ).join("");
   if ([...fillingSelect.options].some((option) => option.value === selectedFilling)) {
@@ -196,6 +224,7 @@ function setDateMinimum() {
 
 function openOrder(productId = "custom") {
   productSelect.value = products.some((product) => product.id === productId) ? productId : "custom";
+  renderOptions();
   updateFillingVisibility();
   setDateMinimum();
   updateTotal();
@@ -228,7 +257,7 @@ dialog.addEventListener("click", (event) => {
 sizeSelect.addEventListener("change", updateTotal);
 productSelect.addEventListener("change", () => {
   const isCustom = productSelect.value === "custom";
-  updateFillingVisibility();
+  renderOptions();
   document.querySelector("#reference-image").required = false;
   document.querySelector("#order-form [name='inscription']").required = false;
   if (isCustom) document.querySelector("#order-form [name='notes']").placeholder = language === "ar"
@@ -256,7 +285,13 @@ orderForm.addEventListener("submit", (event) => {
     ? `${size.min + DELIVERY_FEE}`
     : `${size.min + DELIVERY_FEE}–${size.max + DELIVERY_FEE}`;
   const paymentText = form.get("payment") === "transfer" ? text("transfer") : text("cod");
-  const filling = fillings.find((item) => item.id === form.get("filling"));
+  const availableFillings = form.get("product") === "cupcake" ? cupcakeFillings : fillings;
+  const filling = availableFillings.find((item) => item.id === form.get("filling"));
+  const fixedFilling = form.get("product") === "lemon"
+    ? (language === "ar" ? "ليمون" : "Lemon")
+    : form.get("product") === "vanilla"
+      ? (language === "ar" ? "فانيليا" : "Vanilla")
+      : "";
   const lines = [
     text("orderMessage"),
     `${text("product")}: ${product ? productName(product) : text("chooseProduct")}`,
@@ -265,6 +300,7 @@ orderForm.addEventListener("submit", (event) => {
     filling && fillingProducts.has(form.get("product"))
       ? `${text("filling")}: ${filling[language]}`
       : "",
+    fixedFilling ? `${text("filling")}: ${fixedFilling}` : "",
     `${text("date")}: ${form.get("date")}`,
     `${text("customer")}: ${form.get("customer")}`,
     `${text("phone")}: ${form.get("phone")}`,
