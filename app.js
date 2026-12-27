@@ -93,6 +93,15 @@ const products = [
     price: 190,
     arDescription: "مقاس 15، ارتفاع 22 سم، تكفي 20 شخصًا",
     enDescription: "Size 15, 22 cm tall, serves 20 people"
+  },
+  {
+    id: "diamond-cake",
+    ar: "كيكة الألماس",
+    en: "Diamond Cake",
+    image: "assets/diamond-cake.jpeg",
+    price: 165,
+    arDescription: "قطر 18 سم، ارتفاع 16 سم، تكفي 16 شخصًا",
+    enDescription: "18 cm diameter, 16 cm tall, serves 16 people"
   }
 ];
 
@@ -136,6 +145,13 @@ const chosenFillings = [
   { id: "red-velvet", ar: "رد فلفت", en: "Red Velvet" }
 ];
 
+const diamondFillings = [
+  { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" },
+  { id: "kinder", ar: "كيندر", en: "Kinder" },
+  { id: "lemon", ar: "ليمون", en: "Lemon" },
+  { id: "rocher", ar: "روشيه", en: "Rocher" }
+];
+
 const fillingProducts = new Set(
   products
     .filter((product) => !["lemon", "vanilla", "comic-cake", "cartoon-cake"].includes(product.id))
@@ -152,6 +168,7 @@ const sizes = [
   { id: "cartoon-12", ar: "قطر 12 سم - يكفي شخصين", en: "12 cm diameter - serves 2", min: 55, max: 55 },
   { id: "xo-25x18", ar: "25 × 18 سم - تكفي 27 شخصًا", en: "25 × 18 cm - serves 27 people", min: 220, max: 220 },
   { id: "chosen-15", ar: "مقاس 15، ارتفاع 22 سم - تكفي 20 شخصًا", en: "Size 15, 22 cm tall - serves 20 people", min: 190, max: 190 },
+  { id: "diamond-18", ar: "قطر 18 سم، ارتفاع 16 سم - تكفي 16 شخصًا", en: "18 cm diameter, 16 cm tall - serves 16 people", min: 165, max: 165 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -276,7 +293,7 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake"].includes(product.id)
+      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake"].includes(product.id)
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
@@ -290,6 +307,8 @@ function renderProducts() {
         ? `<span class="size-pill">${language === "ar" ? "25 × 18 سم · تكفي 27 شخصًا" : "25 × 18 cm · serves 27 people"} · ${price}</span>`
       : product.id === "chosen-cake"
         ? `<span class="size-pill">${language === "ar" ? "مقاس 15 · ارتفاع 22 سم · تكفي 20 شخصًا" : "Size 15 · 22 cm tall · serves 20 people"} · ${price}</span>`
+      : product.id === "diamond-cake"
+        ? `<span class="size-pill">${language === "ar" ? "قطر 18 سم · ارتفاع 16 سم · تكفي 16 شخصًا" : "18 cm diameter · 16 cm tall · serves 16 people"} · ${price}</span>`
       : product.id === "raspberry-velvet"
         ? `
             <span class="size-pill">${language === "ar" ? "18 - 15 شخص" : "18 - 15 people"} · 165 ${text("sar")}</span>
@@ -339,9 +358,11 @@ function renderOptions() {
     availableSizes = sizes.filter((size) => size.id === "xo-25x18");
   } else if (productSelect.value === "chosen-cake") {
     availableSizes = sizes.filter((size) => size.id === "chosen-15");
+  } else if (productSelect.value === "diamond-cake") {
+    availableSizes = sizes.filter((size) => size.id === "diamond-18");
   } else {
     availableSizes = sizes.filter((size) =>
-      !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12", "cartoon-12", "xo-25x18", "chosen-15"].includes(size.id)
+      !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12", "cartoon-12", "xo-25x18", "chosen-15", "diamond-18"].includes(size.id)
     );
   }
   sizeSelect.innerHTML = availableSizes.map((size) =>
@@ -354,6 +375,7 @@ function renderOptions() {
   if (productSelect.value.startsWith("queen-cake")) availableFillings = queenFillings;
   if (productSelect.value === "xo-cake") availableFillings = xoFillings;
   if (productSelect.value === "chosen-cake") availableFillings = chosenFillings;
+  if (productSelect.value === "diamond-cake") availableFillings = diamondFillings;
   fillingSelect.innerHTML = availableFillings.map((filling) =>
     `<option value="${filling.id}">${filling[language]}</option>`
   ).join("");
@@ -462,6 +484,7 @@ orderForm.addEventListener("submit", (event) => {
   if (form.get("product").startsWith("queen-cake")) availableFillings = queenFillings;
   if (form.get("product") === "xo-cake") availableFillings = xoFillings;
   if (form.get("product") === "chosen-cake") availableFillings = chosenFillings;
+  if (form.get("product") === "diamond-cake") availableFillings = diamondFillings;
   const filling = availableFillings.find((item) => item.id === form.get("filling"));
   const fixedFilling = form.get("product") === "lemon"
     ? (language === "ar" ? "ليمون" : "Lemon")
