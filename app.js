@@ -64,6 +64,15 @@ const products = [
     price: 55,
     arDescription: "قطر 12 سم، تكفي شخصين، حشوة روشيه",
     enDescription: "12 cm diameter, serves 2 people, Rocher filling"
+  },
+  {
+    id: "xo-cake",
+    ar: "كيكة تحديد X أو O",
+    en: "X or O Cake",
+    image: "assets/xo-cake.jpeg",
+    price: 220,
+    arDescription: "مقاس 25 × 18 سم، تكفي 27 شخصًا",
+    enDescription: "25 × 18 cm, serves 27 people"
   }
 ];
 
@@ -92,6 +101,13 @@ const queenFillings = [
   { id: "lemon", ar: "ليمون", en: "Lemon" }
 ];
 
+const xoFillings = [
+  { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" },
+  { id: "kinder", ar: "كيندر", en: "Kinder" },
+  { id: "vanilla", ar: "فانيليا", en: "Vanilla" },
+  { id: "lemon", ar: "ليمون", en: "Lemon" }
+];
+
 const fillingProducts = new Set(
   products
     .filter((product) => !["lemon", "vanilla", "comic-cake", "cartoon-cake"].includes(product.id))
@@ -106,6 +122,7 @@ const sizes = [
   { id: "queen-18", ar: "مقاس 18، ارتفاع 22 سم - يكفي 20–28 شخص", en: "Size 18, 22 cm tall - serves 20–28", min: 235, max: 235 },
   { id: "comic-12", ar: "قطر 12 سم - يكفي شخصين", en: "12 cm diameter - serves 2", min: 55, max: 55 },
   { id: "cartoon-12", ar: "قطر 12 سم - يكفي شخصين", en: "12 cm diameter - serves 2", min: 55, max: 55 },
+  { id: "xo-25x18", ar: "25 × 18 سم - تكفي 27 شخصًا", en: "25 × 18 cm - serves 27 people", min: 220, max: 220 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -147,7 +164,10 @@ const translations = {
     cod: "الدفع عند الاستلام", inscription: "العبارة", notes: "ملاحظات",
     photoReminder: "لدي صورة تصميم سأرفقها هنا في المحادثة.",
     priceSmall: "59 ر.س", priceMedium: "89 ر.س", priceLarge: "120–145 ر.س",
-    labelFilling: "الحشوة", filling: "الحشوة"
+    labelFilling: "الحشوة", filling: "الحشوة",
+    labelSpongeColor: "لون الإسفنج",
+    spongePink: "وردي",
+    spongeBlue: "أزرق"
   },
   en: {
     announcement: "Delivery across Buraydah for SAR 15 | Order at least one day ahead",
@@ -184,7 +204,10 @@ const translations = {
     cod: "Cash on delivery", inscription: "Cake message", notes: "Notes",
     photoReminder: "I have a design reference photo to attach in this chat.",
     priceSmall: "SAR 59", priceMedium: "SAR 89", priceLarge: "SAR 120–145",
-    labelFilling: "Filling", filling: "Filling"
+    labelFilling: "Filling", filling: "Filling",
+    labelSpongeColor: "Sponge color",
+    spongePink: "Pink",
+    spongeBlue: "Blue"
   }
 };
 
@@ -198,6 +221,8 @@ const dateInput = document.querySelector("#delivery-date");
 const imageInput = document.querySelector("#reference-image");
 const fillingField = document.querySelector("#filling-field");
 const fillingSelect = document.querySelector("#filling-select");
+const spongeColorField = document.querySelector("#sponge-color-field");
+const spongeColorSelect = document.querySelector("#sponge-color-select");
 
 function text(key) {
   return translations[language][key];
@@ -222,7 +247,7 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake"].includes(product.id)
+      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake"].includes(product.id)
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
@@ -232,6 +257,8 @@ function renderProducts() {
         ? `<span class="size-pill">${language === "ar" ? "18 × 22 سم · يكفي 20–28 شخصًا" : "18 × 22 cm · serves 20–28"} · ${price}</span>`
       : ["comic-cake", "cartoon-cake"].includes(product.id)
         ? `<span class="size-pill">${language === "ar" ? "قطر 12 سم · يكفي شخصين" : "12 cm diameter · serves 2"} · ${price}</span>`
+      : product.id === "xo-cake"
+        ? `<span class="size-pill">${language === "ar" ? "25 × 18 سم · تكفي 27 شخصًا" : "25 × 18 cm · serves 27 people"} · ${price}</span>`
       : product.id === "raspberry-velvet"
         ? `
             <span class="size-pill">${language === "ar" ? "18 - 15 شخص" : "18 - 15 people"} · 165 ${text("sar")}</span>
@@ -277,9 +304,11 @@ function renderOptions() {
     availableSizes = sizes.filter((size) => size.id === "comic-12");
   } else if (productSelect.value === "cartoon-cake") {
     availableSizes = sizes.filter((size) => size.id === "cartoon-12");
+  } else if (productSelect.value === "xo-cake") {
+    availableSizes = sizes.filter((size) => size.id === "xo-25x18");
   } else {
     availableSizes = sizes.filter((size) =>
-      !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12", "cartoon-12"].includes(size.id)
+      !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12", "cartoon-12", "xo-25x18"].includes(size.id)
     );
   }
   sizeSelect.innerHTML = availableSizes.map((size) =>
@@ -290,6 +319,7 @@ function renderOptions() {
   if (productSelect.value === "cupcake") availableFillings = cupcakeFillings;
   if (productSelect.value === "raspberry-velvet") availableFillings = raspberryFillings;
   if (productSelect.value.startsWith("queen-cake")) availableFillings = queenFillings;
+  if (productSelect.value === "xo-cake") availableFillings = xoFillings;
   fillingSelect.innerHTML = availableFillings.map((filling) =>
     `<option value="${filling.id}">${filling[language]}</option>`
   ).join("");
@@ -297,6 +327,7 @@ function renderOptions() {
     fillingSelect.value = selectedFilling;
   }
   updateFillingVisibility();
+  updateSpongeColorVisibility();
   updateTotal();
 }
 
@@ -305,6 +336,13 @@ function updateFillingVisibility() {
   fillingField.hidden = !visible;
   fillingSelect.required = visible;
   fillingSelect.disabled = !visible;
+}
+
+function updateSpongeColorVisibility() {
+  const visible = productSelect.value === "xo-cake";
+  spongeColorField.hidden = !visible;
+  spongeColorSelect.required = visible;
+  spongeColorSelect.disabled = !visible;
 }
 
 function updateTotal() {
@@ -324,6 +362,7 @@ function openOrder(productId = "custom") {
   productSelect.value = products.some((product) => product.id === productId) ? productId : "custom";
   renderOptions();
   updateFillingVisibility();
+  updateSpongeColorVisibility();
   setDateMinimum();
   updateTotal();
   dialog.showModal();
@@ -387,6 +426,7 @@ orderForm.addEventListener("submit", (event) => {
   if (form.get("product") === "cupcake") availableFillings = cupcakeFillings;
   if (form.get("product") === "raspberry-velvet") availableFillings = raspberryFillings;
   if (form.get("product").startsWith("queen-cake")) availableFillings = queenFillings;
+  if (form.get("product") === "xo-cake") availableFillings = xoFillings;
   const filling = availableFillings.find((item) => item.id === form.get("filling"));
   const fixedFilling = form.get("product") === "lemon"
     ? (language === "ar" ? "ليمون" : "Lemon")
@@ -406,6 +446,9 @@ orderForm.addEventListener("submit", (event) => {
       ? `${text("filling")}: ${filling[language]}`
       : "",
     fixedFilling ? `${text("filling")}: ${fixedFilling}` : "",
+    form.get("spongeColor")
+      ? `${text("labelSpongeColor")}: ${form.get("spongeColor") === "pink" ? text("spongePink") : text("spongeBlue")}`
+      : "",
     `${text("date")}: ${form.get("date")}`,
     `${text("customer")}: ${form.get("customer")}`,
     `${text("phone")}: ${form.get("phone")}`,
