@@ -26,6 +26,15 @@ const products = [
     price: 165,
     arDescription: "كيكة بطعم التوت والكريم تشيز",
     enDescription: "Cake with raspberry and cream cheese"
+  },
+  {
+    id: "queen-cake",
+    ar: "كيكة ملكة",
+    en: "Queen Cake",
+    image: "assets/queen-cake.jpeg",
+    price: 235,
+    arDescription: "مقاس 18، ارتفاع 22 سم، تكفي 20–28 شخصًا",
+    enDescription: "Size 18, 22 cm tall, serves 20–28 people"
   }
 ];
 
@@ -45,6 +54,15 @@ const raspberryFillings = [
   { id: "cream-cheese", ar: "كريم تشيز", en: "Cream cheese" }
 ];
 
+const queenFillings = [
+  { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" },
+  { id: "rocher", ar: "روشيه", en: "Rocher" },
+  { id: "kinder", ar: "كيندر", en: "Kinder" },
+  { id: "red-velvet", ar: "رد فيلفت", en: "Red Velvet" },
+  { id: "vanilla", ar: "فانيليا", en: "Vanilla" },
+  { id: "lemon", ar: "ليمون", en: "Lemon" }
+];
+
 const fillingProducts = new Set(
   products
     .filter((product) => !["lemon", "vanilla"].includes(product.id))
@@ -56,6 +74,7 @@ const sizes = [
   { id: "raspberry-18", ar: "مقاس 18 - يكفي 15 شخص", en: "Size 18 - serves 15", min: 165, max: 165 },
   { id: "raspberry-30", ar: "مقاس 30 - يكفي 25 شخص وأكثر", en: "Size 30 - serves 25+", min: 225, max: 225 },
   { id: "raspberry-55", ar: "مقاس 55 - يكفي 40 شخص وأكثر", en: "Size 55 - serves 40+", min: 435, max: 435 },
+  { id: "queen-18", ar: "مقاس 18، ارتفاع 22 سم - يكفي 20–28 شخص", en: "Size 18, 22 cm tall - serves 20–28", min: 235, max: 235 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -168,12 +187,14 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "raspberry-velvet"
+      : product.id === "raspberry-velvet" || product.id === "queen-cake"
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
     const sizePills = product.id === "cupcake"
       ? `<span class="size-pill">${language === "ar" ? "ميني - 10 حبات" : "Mini - 10 pieces"} · ${price}</span>`
+      : product.id === "queen-cake"
+        ? `<span class="size-pill">${language === "ar" ? "18 × 22 سم · يكفي 20–28 شخصًا" : "18 × 22 cm · serves 20–28"} · ${price}</span>`
       : product.id === "raspberry-velvet"
         ? `
             <span class="size-pill">${language === "ar" ? "18 - 15 شخص" : "18 - 15 people"} · 165 ${text("sar")}</span>
@@ -213,9 +234,11 @@ function renderOptions() {
     availableSizes = sizes.filter((size) => size.id === "mini");
   } else if (productSelect.value === "raspberry-velvet") {
     availableSizes = sizes.filter((size) => size.id.startsWith("raspberry-"));
+  } else if (productSelect.value === "queen-cake") {
+    availableSizes = sizes.filter((size) => size.id === "queen-18");
   } else {
     availableSizes = sizes.filter((size) =>
-      !["mini", "raspberry-18", "raspberry-30", "raspberry-55"].includes(size.id)
+      !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18"].includes(size.id)
     );
   }
   sizeSelect.innerHTML = availableSizes.map((size) =>
@@ -225,6 +248,7 @@ function renderOptions() {
   let availableFillings = fillings;
   if (productSelect.value === "cupcake") availableFillings = cupcakeFillings;
   if (productSelect.value === "raspberry-velvet") availableFillings = raspberryFillings;
+  if (productSelect.value === "queen-cake") availableFillings = queenFillings;
   fillingSelect.innerHTML = availableFillings.map((filling) =>
     `<option value="${filling.id}">${filling[language]}</option>`
   ).join("");
@@ -321,6 +345,7 @@ orderForm.addEventListener("submit", (event) => {
   let availableFillings = fillings;
   if (form.get("product") === "cupcake") availableFillings = cupcakeFillings;
   if (form.get("product") === "raspberry-velvet") availableFillings = raspberryFillings;
+  if (form.get("product") === "queen-cake") availableFillings = queenFillings;
   const filling = availableFillings.find((item) => item.id === form.get("filling"));
   const fixedFilling = form.get("product") === "lemon"
     ? (language === "ar" ? "ليمون" : "Lemon")
