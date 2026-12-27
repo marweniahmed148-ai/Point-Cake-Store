@@ -17,6 +17,15 @@ const products = [
     price: 30,
     arDescription: "بوكس يحتوي على 10 حبات ميني",
     enDescription: "A mini box containing 10 cupcakes"
+  },
+  {
+    id: "raspberry-velvet",
+    ar: "Raspberry Velvet",
+    en: "Raspberry Velvet",
+    image: "assets/raspberry-velvet.jpeg",
+    price: 165,
+    arDescription: "كيكة بطعم التوت والكريم تشيز",
+    enDescription: "Cake with raspberry and cream cheese"
   }
 ];
 
@@ -31,6 +40,11 @@ const cupcakeFillings = [
   { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" }
 ];
 
+const raspberryFillings = [
+  { id: "raspberry", ar: "توت", en: "Raspberry" },
+  { id: "cream-cheese", ar: "كريم تشيز", en: "Cream cheese" }
+];
+
 const fillingProducts = new Set(
   products
     .filter((product) => !["lemon", "vanilla"].includes(product.id))
@@ -39,6 +53,9 @@ const fillingProducts = new Set(
 
 const sizes = [
   { id: "mini", ar: "ميني - 10 حبات", en: "Mini - 10 pieces", min: 30, max: 30 },
+  { id: "raspberry-18", ar: "مقاس 18 - يكفي 15 شخص", en: "Size 18 - serves 15", min: 165, max: 165 },
+  { id: "raspberry-30", ar: "مقاس 30 - يكفي 25 شخص وأكثر", en: "Size 30 - serves 25+", min: 225, max: 225 },
+  { id: "raspberry-55", ar: "مقاس 55 - يكفي 40 شخص وأكثر", en: "Size 55 - serves 40+", min: 435, max: 435 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -151,11 +168,18 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : "";
+      : product.id === "raspberry-velvet"
+        ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
+        : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
     const sizePills = product.id === "cupcake"
       ? `<span class="size-pill">${language === "ar" ? "ميني - 10 حبات" : "Mini - 10 pieces"} · ${price}</span>`
-      : `
+      : product.id === "raspberry-velvet"
+        ? `
+            <span class="size-pill">${language === "ar" ? "18 - 15 شخص" : "18 - 15 people"} · 165 ${text("sar")}</span>
+            <span class="size-pill">${language === "ar" ? "30 - 25 شخص+" : "30 - 25+ people"} · 225 ${text("sar")}</span>
+            <span class="size-pill">${language === "ar" ? "55 - 40 شخص+" : "55 - 40+ people"} · 435 ${text("sar")}</span>`
+        : `
             <span class="size-pill">${text("priceSmall")}</span>
             <span class="size-pill">${text("priceMedium")}</span>
             <span class="size-pill">${text("priceLarge")}</span>`;
@@ -184,14 +208,23 @@ function renderOptions() {
   if ([...productSelect.options].some((option) => option.value === selectedProduct)) {
     productSelect.value = selectedProduct;
   }
-  const availableSizes = productSelect.value === "cupcake"
-    ? sizes.filter((size) => size.id === "mini")
-    : sizes.filter((size) => size.id !== "mini");
+  let availableSizes;
+  if (productSelect.value === "cupcake") {
+    availableSizes = sizes.filter((size) => size.id === "mini");
+  } else if (productSelect.value === "raspberry-velvet") {
+    availableSizes = sizes.filter((size) => size.id.startsWith("raspberry-"));
+  } else {
+    availableSizes = sizes.filter((size) =>
+      !["mini", "raspberry-18", "raspberry-30", "raspberry-55"].includes(size.id)
+    );
+  }
   sizeSelect.innerHTML = availableSizes.map((size) =>
     `<option value="${size.id}">${sizeName(size)} · ${size.min === size.max ? size.min : `${size.min}–${size.max}`} ${text("sar")}</option>`
   ).join("");
   if ([...sizeSelect.options].some((option) => option.value === selectedSize)) sizeSelect.value = selectedSize;
-  const availableFillings = productSelect.value === "cupcake" ? cupcakeFillings : fillings;
+  let availableFillings = fillings;
+  if (productSelect.value === "cupcake") availableFillings = cupcakeFillings;
+  if (productSelect.value === "raspberry-velvet") availableFillings = raspberryFillings;
   fillingSelect.innerHTML = availableFillings.map((filling) =>
     `<option value="${filling.id}">${filling[language]}</option>`
   ).join("");
@@ -285,7 +318,9 @@ orderForm.addEventListener("submit", (event) => {
     ? `${size.min + DELIVERY_FEE}`
     : `${size.min + DELIVERY_FEE}–${size.max + DELIVERY_FEE}`;
   const paymentText = form.get("payment") === "transfer" ? text("transfer") : text("cod");
-  const availableFillings = form.get("product") === "cupcake" ? cupcakeFillings : fillings;
+  let availableFillings = fillings;
+  if (form.get("product") === "cupcake") availableFillings = cupcakeFillings;
+  if (form.get("product") === "raspberry-velvet") availableFillings = raspberryFillings;
   const filling = availableFillings.find((item) => item.id === form.get("filling"));
   const fixedFilling = form.get("product") === "lemon"
     ? (language === "ar" ? "ليمون" : "Lemon")
