@@ -48,6 +48,17 @@ const products = [
     enDescription: "Size 18, 22 cm tall, serves 20–28 people"
   },
   {
+    id: "queen-cake-3",
+    ar: "كيكة ملكة",
+    en: "Queen Cake",
+    orderAr: "كيكة ملكة - التصميم الثالث",
+    orderEn: "Queen Cake - Design 3",
+    image: "assets/queen-cake-3.jpeg",
+    price: 235,
+    arDescription: "مقاس 18، ارتفاع 22 سم، تكفي 20–28 شخصًا",
+    enDescription: "Size 18, 22 cm tall, serves 20–28 people"
+  },
+  {
     id: "comic-cake",
     ar: "Comic Cake",
     en: "Comic Cake",
