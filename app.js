@@ -35,6 +35,17 @@ const products = [
     price: 235,
     arDescription: "مقاس 18، ارتفاع 22 سم، تكفي 20–28 شخصًا",
     enDescription: "Size 18, 22 cm tall, serves 20–28 people"
+  },
+  {
+    id: "queen-cake-2",
+    ar: "كيكة ملكة",
+    en: "Queen Cake",
+    orderAr: "كيكة ملكة - التصميم الثاني",
+    orderEn: "Queen Cake - Design 2",
+    image: "assets/queen-cake-2.jpeg",
+    price: 235,
+    arDescription: "مقاس 18، ارتفاع 22 سم، تكفي 20–28 شخصًا",
+    enDescription: "Size 18, 22 cm tall, serves 20–28 people"
   }
 ];
 
@@ -176,6 +187,10 @@ function productName(product) {
   return product[language];
 }
 
+function productOrderName(product) {
+  return product[language === "ar" ? "orderAr" : "orderEn"] || productName(product);
+}
+
 function sizeName(size) {
   return size[language];
 }
@@ -187,13 +202,13 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "raspberry-velvet" || product.id === "queen-cake"
+      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake")
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
     const sizePills = product.id === "cupcake"
       ? `<span class="size-pill">${language === "ar" ? "ميني - 10 حبات" : "Mini - 10 pieces"} · ${price}</span>`
-      : product.id === "queen-cake"
+      : product.id.startsWith("queen-cake")
         ? `<span class="size-pill">${language === "ar" ? "18 × 22 سم · يكفي 20–28 شخصًا" : "18 × 22 cm · serves 20–28"} · ${price}</span>`
       : product.id === "raspberry-velvet"
         ? `
@@ -225,7 +240,7 @@ function renderOptions() {
   const selectedSize = sizeSelect.value;
   const selectedFilling = fillingSelect.value;
   productSelect.innerHTML = `<option value="custom">${text("chooseProduct")}</option>` +
-    products.map((product) => `<option value="${product.id}">${productName(product)}</option>`).join("");
+    products.map((product) => `<option value="${product.id}">${productOrderName(product)}</option>`).join("");
   if ([...productSelect.options].some((option) => option.value === selectedProduct)) {
     productSelect.value = selectedProduct;
   }
@@ -234,7 +249,7 @@ function renderOptions() {
     availableSizes = sizes.filter((size) => size.id === "mini");
   } else if (productSelect.value === "raspberry-velvet") {
     availableSizes = sizes.filter((size) => size.id.startsWith("raspberry-"));
-  } else if (productSelect.value === "queen-cake") {
+  } else if (productSelect.value.startsWith("queen-cake")) {
     availableSizes = sizes.filter((size) => size.id === "queen-18");
   } else {
     availableSizes = sizes.filter((size) =>
@@ -248,7 +263,7 @@ function renderOptions() {
   let availableFillings = fillings;
   if (productSelect.value === "cupcake") availableFillings = cupcakeFillings;
   if (productSelect.value === "raspberry-velvet") availableFillings = raspberryFillings;
-  if (productSelect.value === "queen-cake") availableFillings = queenFillings;
+  if (productSelect.value.startsWith("queen-cake")) availableFillings = queenFillings;
   fillingSelect.innerHTML = availableFillings.map((filling) =>
     `<option value="${filling.id}">${filling[language]}</option>`
   ).join("");
@@ -345,7 +360,7 @@ orderForm.addEventListener("submit", (event) => {
   let availableFillings = fillings;
   if (form.get("product") === "cupcake") availableFillings = cupcakeFillings;
   if (form.get("product") === "raspberry-velvet") availableFillings = raspberryFillings;
-  if (form.get("product") === "queen-cake") availableFillings = queenFillings;
+  if (form.get("product").startsWith("queen-cake")) availableFillings = queenFillings;
   const filling = availableFillings.find((item) => item.id === form.get("filling"));
   const fixedFilling = form.get("product") === "lemon"
     ? (language === "ar" ? "ليمون" : "Lemon")
@@ -354,7 +369,7 @@ orderForm.addEventListener("submit", (event) => {
       : "";
   const lines = [
     text("orderMessage"),
-    `${text("product")}: ${product ? productName(product) : text("chooseProduct")}`,
+    `${text("product")}: ${product ? productOrderName(product) : text("chooseProduct")}`,
     `${text("size")}: ${sizeName(size)}`,
     `${text("estimatedTotal")}: ${total} ${text("sar")}`,
     filling && fillingProducts.has(form.get("product"))
