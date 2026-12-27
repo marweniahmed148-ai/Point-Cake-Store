@@ -55,6 +55,15 @@ const products = [
     price: 55,
     arDescription: "قطر 12 سم، تكفي شخصين، حشوة روشيه",
     enDescription: "12 cm diameter, serves 2 people, Rocher filling"
+  },
+  {
+    id: "cartoon-cake",
+    ar: "Cartoon Cake",
+    en: "Cartoon Cake",
+    image: "assets/cartoon-cake.jpeg",
+    price: 55,
+    arDescription: "قطر 12 سم، تكفي شخصين، حشوة روشيه",
+    enDescription: "12 cm diameter, serves 2 people, Rocher filling"
   }
 ];
 
@@ -85,7 +94,7 @@ const queenFillings = [
 
 const fillingProducts = new Set(
   products
-    .filter((product) => !["lemon", "vanilla", "comic-cake"].includes(product.id))
+    .filter((product) => !["lemon", "vanilla", "comic-cake", "cartoon-cake"].includes(product.id))
     .map((product) => product.id)
 );
 
@@ -96,6 +105,7 @@ const sizes = [
   { id: "raspberry-55", ar: "مقاس 55 - يكفي 40 شخص وأكثر", en: "Size 55 - serves 40+", min: 435, max: 435 },
   { id: "queen-18", ar: "مقاس 18، ارتفاع 22 سم - يكفي 20–28 شخص", en: "Size 18, 22 cm tall - serves 20–28", min: 235, max: 235 },
   { id: "comic-12", ar: "قطر 12 سم - يكفي شخصين", en: "12 cm diameter - serves 2", min: 55, max: 55 },
+  { id: "cartoon-12", ar: "قطر 12 سم - يكفي شخصين", en: "12 cm diameter - serves 2", min: 55, max: 55 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -212,7 +222,7 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || product.id === "comic-cake"
+      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake"].includes(product.id)
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
@@ -220,7 +230,7 @@ function renderProducts() {
       ? `<span class="size-pill">${language === "ar" ? "ميني - 10 حبات" : "Mini - 10 pieces"} · ${price}</span>`
       : product.id.startsWith("queen-cake")
         ? `<span class="size-pill">${language === "ar" ? "18 × 22 سم · يكفي 20–28 شخصًا" : "18 × 22 cm · serves 20–28"} · ${price}</span>`
-      : product.id === "comic-cake"
+      : ["comic-cake", "cartoon-cake"].includes(product.id)
         ? `<span class="size-pill">${language === "ar" ? "قطر 12 سم · يكفي شخصين" : "12 cm diameter · serves 2"} · ${price}</span>`
       : product.id === "raspberry-velvet"
         ? `
@@ -265,9 +275,11 @@ function renderOptions() {
     availableSizes = sizes.filter((size) => size.id === "queen-18");
   } else if (productSelect.value === "comic-cake") {
     availableSizes = sizes.filter((size) => size.id === "comic-12");
+  } else if (productSelect.value === "cartoon-cake") {
+    availableSizes = sizes.filter((size) => size.id === "cartoon-12");
   } else {
     availableSizes = sizes.filter((size) =>
-      !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12"].includes(size.id)
+      !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12", "cartoon-12"].includes(size.id)
     );
   }
   sizeSelect.innerHTML = availableSizes.map((size) =>
@@ -381,6 +393,8 @@ orderForm.addEventListener("submit", (event) => {
     : form.get("product") === "vanilla"
       ? (language === "ar" ? "فانيليا" : "Vanilla")
       : form.get("product") === "comic-cake"
+        ? (language === "ar" ? "روشيه" : "Rocher")
+      : form.get("product") === "cartoon-cake"
         ? (language === "ar" ? "روشيه" : "Rocher")
         : "";
   const lines = [
