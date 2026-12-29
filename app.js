@@ -102,6 +102,15 @@ const products = [
     price: 165,
     arDescription: "قطر 18 سم، ارتفاع 16 سم، تكفي 16 شخصًا",
     enDescription: "18 cm diameter, 16 cm tall, serves 16 people"
+  },
+  {
+    id: "tiger-cake",
+    ar: "Tiger Cake",
+    en: "Tiger Cake",
+    image: "assets/tiger-cake.jpeg",
+    price: 75,
+    arDescription: "النقش طباعة",
+    enDescription: "The pattern is printed"
   }
 ];
 
@@ -152,6 +161,15 @@ const diamondFillings = [
   { id: "rocher", ar: "روشيه", en: "Rocher" }
 ];
 
+const tigerFillings = [
+  { id: "kinder", ar: "كيندر", en: "Kinder" },
+  { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" },
+  { id: "rocher", ar: "روشيه", en: "Rocher" },
+  { id: "lemon", ar: "ليمون", en: "Lemon" },
+  { id: "vanilla", ar: "فانيليا", en: "Vanilla" },
+  { id: "red-velvet", ar: "رد فلفت", en: "Red Velvet" }
+];
+
 const fillingProducts = new Set(
   products
     .filter((product) => !["lemon", "vanilla", "comic-cake", "cartoon-cake"].includes(product.id))
@@ -169,6 +187,8 @@ const sizes = [
   { id: "xo-25x18", ar: "25 × 18 سم - تكفي 27 شخصًا", en: "25 × 18 cm - serves 27 people", min: 220, max: 220 },
   { id: "chosen-15", ar: "مقاس 15، ارتفاع 22 سم - تكفي 20 شخصًا", en: "Size 15, 22 cm tall - serves 20 people", min: 190, max: 190 },
   { id: "diamond-18", ar: "قطر 18 سم، ارتفاع 16 سم - تكفي 16 شخصًا", en: "18 cm diameter, 16 cm tall - serves 16 people", min: 165, max: 165 },
+  { id: "tiger-12", ar: "مقاس 12 - يكفي شخصين", en: "Size 12 - serves 2 people", min: 75, max: 75 },
+  { id: "tiger-15", ar: "مقاس 15 - يكفي 6 أشخاص", en: "Size 15 - serves 6 people", min: 137, max: 137 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -293,7 +313,7 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake"].includes(product.id)
+      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake"].includes(product.id)
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
@@ -309,6 +329,10 @@ function renderProducts() {
         ? `<span class="size-pill">${language === "ar" ? "مقاس 15 · ارتفاع 22 سم · تكفي 20 شخصًا" : "Size 15 · 22 cm tall · serves 20 people"} · ${price}</span>`
       : product.id === "diamond-cake"
         ? `<span class="size-pill">${language === "ar" ? "قطر 18 سم · ارتفاع 16 سم · تكفي 16 شخصًا" : "18 cm diameter · 16 cm tall · serves 16 people"} · ${price}</span>`
+      : product.id === "tiger-cake"
+        ? `
+            <span class="size-pill">${language === "ar" ? "مقاس 12 · شخصان" : "Size 12 · 2 people"} · 75 ${text("sar")}</span>
+            <span class="size-pill">${language === "ar" ? "مقاس 15 · 6 أشخاص" : "Size 15 · 6 people"} · 137 ${text("sar")}</span>`
       : product.id === "raspberry-velvet"
         ? `
             <span class="size-pill">${language === "ar" ? "18 - 15 شخص" : "18 - 15 people"} · 165 ${text("sar")}</span>
@@ -360,9 +384,11 @@ function renderOptions() {
     availableSizes = sizes.filter((size) => size.id === "chosen-15");
   } else if (productSelect.value === "diamond-cake") {
     availableSizes = sizes.filter((size) => size.id === "diamond-18");
+  } else if (productSelect.value === "tiger-cake") {
+    availableSizes = sizes.filter((size) => size.id.startsWith("tiger-"));
   } else {
     availableSizes = sizes.filter((size) =>
-      !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12", "cartoon-12", "xo-25x18", "chosen-15", "diamond-18"].includes(size.id)
+      !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12", "cartoon-12", "xo-25x18", "chosen-15", "diamond-18", "tiger-12", "tiger-15"].includes(size.id)
     );
   }
   sizeSelect.innerHTML = availableSizes.map((size) =>
@@ -376,6 +402,7 @@ function renderOptions() {
   if (productSelect.value === "xo-cake") availableFillings = xoFillings;
   if (productSelect.value === "chosen-cake") availableFillings = chosenFillings;
   if (productSelect.value === "diamond-cake") availableFillings = diamondFillings;
+  if (productSelect.value === "tiger-cake") availableFillings = tigerFillings;
   fillingSelect.innerHTML = availableFillings.map((filling) =>
     `<option value="${filling.id}">${filling[language]}</option>`
   ).join("");
@@ -485,6 +512,7 @@ orderForm.addEventListener("submit", (event) => {
   if (form.get("product") === "xo-cake") availableFillings = xoFillings;
   if (form.get("product") === "chosen-cake") availableFillings = chosenFillings;
   if (form.get("product") === "diamond-cake") availableFillings = diamondFillings;
+  if (form.get("product") === "tiger-cake") availableFillings = tigerFillings;
   const filling = availableFillings.find((item) => item.id === form.get("filling"));
   const fixedFilling = form.get("product") === "lemon"
     ? (language === "ar" ? "ليمون" : "Lemon")
@@ -504,6 +532,9 @@ orderForm.addEventListener("submit", (event) => {
       ? `${text("filling")}: ${filling[language]}`
       : "",
     fixedFilling ? `${text("filling")}: ${fixedFilling}` : "",
+    form.get("product") === "tiger-cake"
+      ? `${text("notes")}: ${language === "ar" ? "النقش طباعة" : "The pattern is printed"}`
+      : "",
     form.get("spongeColor")
       ? `${text("labelSpongeColor")}: ${form.get("spongeColor") === "pink" ? text("spongePink") : text("spongeBlue")}`
       : "",
