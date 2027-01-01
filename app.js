@@ -122,14 +122,6 @@ const products = [
     enDescription: "Size 18, 20 cm tall, serves 18–25 people"
   },
   {
-    id: "custom-design",
-    ar: "كيكة تصميم",
-    en: "Custom Design Cake",
-    image: "assets/custom-design-cake.jpeg",
-    arDescription: "تصميم خاص حسب الطلب",
-    enDescription: "Custom design made to order"
-  },
-  {
     id: "custom-design-2",
     ar: "كيكة تصميم",
     en: "Custom Design Cake",
@@ -369,7 +361,7 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake", "occasion-cake", "custom-design", "custom-design-2", "cake-and-flowers"].includes(product.id)
+      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake", "occasion-cake", "custom-design-2", "cake-and-flowers"].includes(product.id)
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
