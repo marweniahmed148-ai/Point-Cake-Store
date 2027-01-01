@@ -12,6 +12,15 @@ const products = [
     arDescription: "تكفي 7 أشخاص",
     enDescription: "Serves 7 people"
   },
+  {
+    id: "comic-party-cake",
+    ar: "كيكة كوميك حفلة",
+    en: "Comic Party Cake",
+    image: "assets/comic-party-cake.jpeg",
+    price: 490,
+    arDescription: "ثلاثة أدوار: 22 × 20 سم، 18 × 18 سم، 15 × 14 سم",
+    enDescription: "Three tiers: 22 × 20 cm, 18 × 18 cm, and 15 × 14 cm"
+  },
   { id: "vanilla", ar: "كيكة الفانيليا", en: "Vanilla Cake", image: "assets/vanilla-cake.jpeg" },
   { id: "red-heart", ar: "Red Heart", en: "Red Heart", image: "assets/red-heart-cake.jpeg" },
   { id: "ribbon", ar: "Ribbon Cake", en: "Ribbon Cake", image: "assets/ribbon-cake.jpeg" },
@@ -303,6 +312,7 @@ const sizes = [
   { id: "your-creativity-15", ar: "مقاس 15 - يكفي 5 إلى 7 أشخاص", en: "Size 15 - serves 5–7 people", min: 99, max: 99 },
   { id: "photo-printer-medium", ar: "وسط - يكفي 4 أشخاص", en: "Medium - serves 4 people", min: 110, max: 110 },
   { id: "birthday-seven", ar: "تكفي 7 أشخاص", en: "Serves 7 people", min: 140, max: 140 },
+  { id: "comic-party-three-tier", ar: "ثلاثة أدوار: 22 × 20، 18 × 18، 15 × 14 سم", en: "Three tiers: 22 × 20, 18 × 18, 15 × 14 cm", min: 490, max: 490 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -437,7 +447,7 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "calendar" || product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake", "occasion-cake", "custom-design-2", "cake-and-flowers", "public-security-promotion", "mermaid-cake", "your-creativity", "photo-printer-cake"].includes(product.id)
+      : product.id === "calendar" || product.id === "comic-party-cake" || product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake", "occasion-cake", "custom-design-2", "cake-and-flowers", "public-security-promotion", "mermaid-cake", "your-creativity", "photo-printer-cake"].includes(product.id)
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
@@ -475,6 +485,8 @@ function renderProducts() {
         ? `<span class="size-pill">${language === "ar" ? "وسط · تكفي 4 أشخاص" : "Medium · serves 4 people"} · ${price}</span>`
       : product.id === "calendar"
         ? `<span class="size-pill">${language === "ar" ? "تكفي 7 أشخاص" : "Serves 7 people"} · ${price}</span>`
+      : product.id === "comic-party-cake"
+        ? `<span class="size-pill">${language === "ar" ? "ثلاثة أدوار · 22 × 20، 18 × 18، 15 × 14 سم" : "Three tiers · 22 × 20, 18 × 18, 15 × 14 cm"} · ${price}</span>`
       : product.id === "raspberry-velvet"
         ? `
             <span class="size-pill">${language === "ar" ? "18 - 15 شخص" : "18 - 15 people"} · 165 ${text("sar")}</span>
@@ -512,6 +524,8 @@ function renderOptions() {
   let availableSizes;
   if (productSelect.value === "calendar") {
     availableSizes = sizes.filter((size) => size.id === "birthday-seven");
+  } else if (productSelect.value === "comic-party-cake") {
+    availableSizes = sizes.filter((size) => size.id === "comic-party-three-tier");
   } else if (productSelect.value === "cupcake") {
     availableSizes = sizes.filter((size) => size.id === "mini");
   } else if (productSelect.value === "raspberry-velvet") {
