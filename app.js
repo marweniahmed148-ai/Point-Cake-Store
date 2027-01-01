@@ -158,6 +158,15 @@ const products = [
     price: 195,
     arDescription: "مقاس 18، تكفي 16–23 شخصًا",
     enDescription: "Size 18, serves 16–23 people"
+  },
+  {
+    id: "your-creativity",
+    ar: "إبداعك",
+    en: "Your Creativity",
+    image: "assets/your-creativity-cake.jpeg",
+    price: 99,
+    arDescription: "مقاس 18 بسعر 130 ريال أو مقاس 15 بسعر 99 ريال، يشمل 5 ألوان رسم يختارها الزبون",
+    enDescription: "Size 18 for SAR 130 or size 15 for SAR 99, including 5 customer-selected drawing colors"
   }
 ];
 
@@ -188,6 +197,12 @@ const mermaidCakeFillings = [
   { id: "rocher", ar: "روشيه", en: "Rocher" },
   { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" },
   { id: "kinder", ar: "كيندر", en: "Kinder" }
+];
+
+const yourCreativityFillings = [
+  { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" },
+  { id: "kinder", ar: "كيندر", en: "Kinder" },
+  { id: "rocher", ar: "روشيه", en: "Rocher" }
 ];
 
 const raspberryFillings = [
@@ -267,6 +282,8 @@ const sizes = [
   { id: "cake-and-flowers", ar: "بوكس كيك وورد", en: "Cake & Flowers Box", min: 175, max: 175 },
   { id: "public-security-promotion", ar: "مقاس 18، ارتفاع 20 سم - تكفي 16 إلى 23 شخصًا", en: "Size 18, 20 cm tall - serves 16–23 people", min: 180, max: 180 },
   { id: "mermaid-cake", ar: "مقاس 18 - تكفي 16 إلى 23 شخصًا", en: "Size 18 - serves 16–23 people", min: 195, max: 195 },
+  { id: "your-creativity-18", ar: "مقاس 18 - يكفي 17 إلى 23 شخصًا", en: "Size 18 - serves 17–23 people", min: 130, max: 130 },
+  { id: "your-creativity-15", ar: "مقاس 15 - يكفي 5 إلى 7 أشخاص", en: "Size 15 - serves 5–7 people", min: 99, max: 99 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -313,7 +330,9 @@ const translations = {
     labelFilling: "الحشوة", filling: "الحشوة",
     labelSpongeColor: "لون الإسفنج",
     spongePink: "وردي",
-    spongeBlue: "أزرق"
+    spongeBlue: "أزرق",
+    labelDrawingColors: "ألوان الرسم (حتى 5 ألوان)",
+    drawingColorsPlaceholder: "اكتب الألوان الخمس التي تريدها"
   },
   en: {
     announcement: "Delivery across Buraydah for SAR 15 | Order at least one day ahead",
@@ -355,7 +374,9 @@ const translations = {
     labelFilling: "Filling", filling: "Filling",
     labelSpongeColor: "Sponge color",
     spongePink: "Pink",
-    spongeBlue: "Blue"
+    spongeBlue: "Blue",
+    labelDrawingColors: "Drawing colors (up to 5)",
+    drawingColorsPlaceholder: "Enter the five colors you want"
   }
 };
 
@@ -371,6 +392,8 @@ const fillingField = document.querySelector("#filling-field");
 const fillingSelect = document.querySelector("#filling-select");
 const spongeColorField = document.querySelector("#sponge-color-field");
 const spongeColorSelect = document.querySelector("#sponge-color-select");
+const drawingColorsField = document.querySelector("#drawing-colors-field");
+const drawingColorsInput = document.querySelector("#drawing-colors");
 
 function text(key) {
   return translations[language][key];
@@ -395,7 +418,7 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake", "occasion-cake", "custom-design-2", "cake-and-flowers", "public-security-promotion", "mermaid-cake"].includes(product.id)
+      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake", "occasion-cake", "custom-design-2", "cake-and-flowers", "public-security-promotion", "mermaid-cake", "your-creativity"].includes(product.id)
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
@@ -425,6 +448,10 @@ function renderProducts() {
         ? `<span class="size-pill">${language === "ar" ? "مقاس 18 · ارتفاع 20 سم · تكفي 16–23 شخصًا" : "Size 18 · 20 cm tall · serves 16–23 people"} · ${price}</span>`
       : product.id === "mermaid-cake"
         ? `<span class="size-pill">${language === "ar" ? "مقاس 18 · تكفي 16–23 شخصًا" : "Size 18 · serves 16–23 people"} · ${price}</span>`
+      : product.id === "your-creativity"
+        ? `
+            <span class="size-pill">${language === "ar" ? "مقاس 18 · يكفي 17–23 شخصًا" : "Size 18 · serves 17–23 people"} · 130 ${text("sar")}</span>
+            <span class="size-pill">${language === "ar" ? "مقاس 15 · يكفي 5–7 أشخاص" : "Size 15 · serves 5–7 people"} · 99 ${text("sar")}</span>`
       : product.id === "raspberry-velvet"
         ? `
             <span class="size-pill">${language === "ar" ? "18 - 15 شخص" : "18 - 15 people"} · 165 ${text("sar")}</span>
@@ -488,6 +515,8 @@ function renderOptions() {
     availableSizes = sizes.filter((size) => size.id === "public-security-promotion");
   } else if (productSelect.value === "mermaid-cake") {
     availableSizes = sizes.filter((size) => size.id === "mermaid-cake");
+  } else if (productSelect.value === "your-creativity") {
+    availableSizes = sizes.filter((size) => size.id.startsWith("your-creativity-"));
   } else {
     availableSizes = sizes.filter((size) =>
       !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12", "cartoon-12", "xo-25x18", "chosen-15", "diamond-18", "tiger-12", "tiger-15", "occasion-18"].includes(size.id)
@@ -502,6 +531,7 @@ function renderOptions() {
   if (productSelect.value === "cake-and-flowers") availableFillings = cakeAndFlowersFillings;
   if (productSelect.value === "public-security-promotion") availableFillings = publicSecurityPromotionFillings;
   if (productSelect.value === "mermaid-cake") availableFillings = mermaidCakeFillings;
+  if (productSelect.value === "your-creativity") availableFillings = yourCreativityFillings;
   if (productSelect.value === "raspberry-velvet") availableFillings = raspberryFillings;
   if (productSelect.value.startsWith("queen-cake")) availableFillings = queenFillings;
   if (productSelect.value === "xo-cake") availableFillings = xoFillings;
@@ -517,6 +547,7 @@ function renderOptions() {
   }
   updateFillingVisibility();
   updateSpongeColorVisibility();
+  updateDrawingColorsVisibility();
   updateTotal();
 }
 
@@ -532,6 +563,14 @@ function updateSpongeColorVisibility() {
   spongeColorField.hidden = !visible;
   spongeColorSelect.required = visible;
   spongeColorSelect.disabled = !visible;
+}
+
+function updateDrawingColorsVisibility() {
+  const visible = productSelect.value === "your-creativity";
+  drawingColorsField.hidden = !visible;
+  drawingColorsInput.required = visible;
+  drawingColorsInput.disabled = !visible;
+  drawingColorsInput.placeholder = text("drawingColorsPlaceholder");
 }
 
 function updateTotal() {
@@ -552,6 +591,7 @@ function openOrder(productId = "custom") {
   renderOptions();
   updateFillingVisibility();
   updateSpongeColorVisibility();
+  updateDrawingColorsVisibility();
   setDateMinimum();
   updateTotal();
   dialog.showModal();
@@ -565,6 +605,10 @@ document.querySelector("#language-toggle").addEventListener("click", () => {
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const translation = text(element.dataset.i18n);
     if (translation !== undefined) element.innerHTML = translation;
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    const translation = text(element.dataset.i18nPlaceholder);
+    if (translation !== undefined) element.placeholder = translation;
   });
   renderProducts();
   renderOptions();
@@ -616,6 +660,7 @@ orderForm.addEventListener("submit", (event) => {
   if (form.get("product") === "cake-and-flowers") availableFillings = cakeAndFlowersFillings;
   if (form.get("product") === "public-security-promotion") availableFillings = publicSecurityPromotionFillings;
   if (form.get("product") === "mermaid-cake") availableFillings = mermaidCakeFillings;
+  if (form.get("product") === "your-creativity") availableFillings = yourCreativityFillings;
   if (form.get("product") === "raspberry-velvet") availableFillings = raspberryFillings;
   if (form.get("product").startsWith("queen-cake")) availableFillings = queenFillings;
   if (form.get("product") === "xo-cake") availableFillings = xoFillings;
@@ -644,6 +689,9 @@ orderForm.addEventListener("submit", (event) => {
     fixedFilling ? `${text("filling")}: ${fixedFilling}` : "",
     form.get("product") === "cake-and-flowers" ? text("flowerSelectionReminder") : "",
     form.get("product") === "public-security-promotion" ? text("nonEdiblePrint") : "",
+    form.get("product") === "your-creativity" && form.get("drawingColors")
+      ? `${text("labelDrawingColors")}: ${form.get("drawingColors")}`
+      : "",
     form.get("product") === "tiger-cake"
       ? `${text("notes")}: ${language === "ar" ? "النقش طباعة" : "The pattern is printed"}`
       : "",
