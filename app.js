@@ -139,6 +139,15 @@ const products = [
     price: 125,
     arDescription: "تصميم خاص حسب الطلب، تكفي من 5 إلى 7 أشخاص",
     enDescription: "Custom design made to order, serves 5–7 people"
+  },
+  {
+    id: "cake-and-flowers",
+    ar: "بوكس كيك وورد",
+    en: "Cake & Flowers Box",
+    image: "assets/cake-and-flowers-box.jpeg",
+    price: 175,
+    arDescription: "اختر حشوة الكيكة، ويتم تحديد الورد عبر محادثة واتساب",
+    enDescription: "Choose the cake filling; select the flowers in the WhatsApp chat"
   }
 ];
 
@@ -151,6 +160,12 @@ const fillings = [
 const cupcakeFillings = [
   { id: "vanilla", ar: "فانيليا", en: "Vanilla" },
   { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" }
+];
+
+const cakeAndFlowersFillings = [
+  { id: "rocher", ar: "روشيه", en: "Rocher" },
+  { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" },
+  { id: "kinder", ar: "كيندر", en: "Kinder" }
 ];
 
 const raspberryFillings = [
@@ -227,6 +242,7 @@ const sizes = [
   { id: "tiger-15", ar: "مقاس 15 - يكفي 6 أشخاص", en: "Size 15 - serves 6 people", min: 137, max: 137 },
   { id: "occasion-18", ar: "مقاس 18، ارتفاع 20 سم - تكفي 18–25 شخصًا", en: "Size 18, 20 cm tall - serves 18–25 people", min: 220, max: 220 },
   { id: "custom-design-2", ar: "تصميم خاص - تكفي 5 إلى 7 أشخاص", en: "Custom design - serves 5–7 people", min: 125, max: 125 },
+  { id: "cake-and-flowers", ar: "بوكس كيك وورد", en: "Cake & Flowers Box", min: 175, max: 175 },
   { id: "small", ar: "صغير - شخصين", en: "Small - serves 2", min: 59, max: 59 },
   { id: "medium", ar: "وسط - 4 أشخاص", en: "Medium - serves 4", min: 89, max: 89 },
   { id: "large", ar: "كبير - 18 شخص", en: "Large - serves 18", min: 120, max: 145 }
@@ -263,6 +279,7 @@ const translations = {
     orderButton: "اطلب هذه الكيكة", from: "يبدأ من", sar: "ر.س",
     tomorrowError: "الرجاء اختيار موعد بعد يوم على الأقل.",
     orderMessage: "مرحبًا Point Cake، أود طلب كيكة:",
+    flowerSelectionReminder: "سيتم تحديد الورد عبر محادثة واتساب.",
     product: "الكيكة", size: "الحجم", date: "موعد التوصيل", customer: "الاسم",
     phone: "رقم الجوال", address: "العنوان", payment: "الدفع", transfer: "تحويل بنكي",
     cod: "الدفع عند الاستلام", inscription: "العبارة", notes: "ملاحظات",
@@ -303,6 +320,7 @@ const translations = {
     orderButton: "Order this cake", from: "From", sar: "SAR",
     tomorrowError: "Please choose a date at least one day from today.",
     orderMessage: "Hello Point Cake, I would like to order:",
+    flowerSelectionReminder: "I will choose the flowers in the WhatsApp chat.",
     product: "Cake", size: "Size", date: "Delivery date", customer: "Name",
     phone: "Phone", address: "Address", payment: "Payment", transfer: "Bank transfer",
     cod: "Cash on delivery", inscription: "Cake message", notes: "Notes",
@@ -351,7 +369,7 @@ function renderProducts() {
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
     const description = product.id === "cupcake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
-      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake", "occasion-cake", "custom-design", "custom-design-2"].includes(product.id)
+      : product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake", "occasion-cake", "custom-design", "custom-design-2", "cake-and-flowers"].includes(product.id)
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
         : "";
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
@@ -375,6 +393,8 @@ function renderProducts() {
         ? `<span class="size-pill">${language === "ar" ? "مقاس 18 · ارتفاع 20 سم · تكفي 18–25 شخصًا" : "Size 18 · 20 cm tall · serves 18–25 people"} · ${price}</span>`
       : product.id === "custom-design-2"
         ? `<span class="size-pill">${language === "ar" ? "تصميم خاص · تكفي 5–7 أشخاص" : "Custom design · serves 5–7 people"} · ${price}</span>`
+      : product.id === "cake-and-flowers"
+        ? `<span class="size-pill">${language === "ar" ? "اختيار الورد عبر واتساب" : "Flower selection via WhatsApp"} · ${price}</span>`
       : product.id === "raspberry-velvet"
         ? `
             <span class="size-pill">${language === "ar" ? "18 - 15 شخص" : "18 - 15 people"} · 165 ${text("sar")}</span>
@@ -432,6 +452,8 @@ function renderOptions() {
     availableSizes = sizes.filter((size) => size.id === "occasion-18");
   } else if (productSelect.value === "custom-design-2") {
     availableSizes = sizes.filter((size) => size.id === "custom-design-2");
+  } else if (productSelect.value === "cake-and-flowers") {
+    availableSizes = sizes.filter((size) => size.id === "cake-and-flowers");
   } else {
     availableSizes = sizes.filter((size) =>
       !["mini", "raspberry-18", "raspberry-30", "raspberry-55", "queen-18", "comic-12", "cartoon-12", "xo-25x18", "chosen-15", "diamond-18", "tiger-12", "tiger-15", "occasion-18"].includes(size.id)
@@ -443,6 +465,7 @@ function renderOptions() {
   if ([...sizeSelect.options].some((option) => option.value === selectedSize)) sizeSelect.value = selectedSize;
   let availableFillings = fillings;
   if (productSelect.value === "cupcake") availableFillings = cupcakeFillings;
+  if (productSelect.value === "cake-and-flowers") availableFillings = cakeAndFlowersFillings;
   if (productSelect.value === "raspberry-velvet") availableFillings = raspberryFillings;
   if (productSelect.value.startsWith("queen-cake")) availableFillings = queenFillings;
   if (productSelect.value === "xo-cake") availableFillings = xoFillings;
@@ -554,6 +577,7 @@ orderForm.addEventListener("submit", (event) => {
   const paymentText = form.get("payment") === "transfer" ? text("transfer") : text("cod");
   let availableFillings = fillings;
   if (form.get("product") === "cupcake") availableFillings = cupcakeFillings;
+  if (form.get("product") === "cake-and-flowers") availableFillings = cakeAndFlowersFillings;
   if (form.get("product") === "raspberry-velvet") availableFillings = raspberryFillings;
   if (form.get("product").startsWith("queen-cake")) availableFillings = queenFillings;
   if (form.get("product") === "xo-cake") availableFillings = xoFillings;
@@ -580,6 +604,7 @@ orderForm.addEventListener("submit", (event) => {
       ? `${text("filling")}: ${filling[language]}`
       : "",
     fixedFilling ? `${text("filling")}: ${fixedFilling}` : "",
+    form.get("product") === "cake-and-flowers" ? text("flowerSelectionReminder") : "",
     form.get("product") === "tiger-cake"
       ? `${text("notes")}: ${language === "ar" ? "النقش طباعة" : "The pattern is printed"}`
       : "",
