@@ -20,13 +20,13 @@ This is a static first version: selected reference photos are not uploaded autom
 
 The storefront connects to Supabase using the public project URL and publishable key in `supabase-config.js`. A publishable key is intended for browser use; never put a `service_role` or secret key in this file.
 
-To enable reviews:
+To enable instant-published reviews:
 
 1. In the Supabase SQL Editor, run `supabase/reviews-schema.sql`.
 2. Deploy the updated static site.
-3. Review submitted entries in the Supabase Table Editor (`product_reviews`) and change `status` from `pending` to `approved` to publish them. Set abusive entries to `rejected`.
+3. New entries are published automatically with `status = approved`. Rejected or abusive entries can be changed to `rejected` in the Supabase Table Editor.
 
-Visitors can read only approved reviews. New entries must confirm a purchase and are stored as pending; the confirmation is self-reported, not independently verified by the current WhatsApp-only order flow. Reviews are text-only and do not upload files to Supabase Storage.
+Visitors can read only approved reviews. New entries must confirm a purchase and are stored as approved; the confirmation is self-reported, not independently verified by the current WhatsApp-only order flow. Reviews are text-only and do not upload files to Supabase Storage.
 
 ## Product photos
 

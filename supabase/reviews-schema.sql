@@ -8,12 +8,13 @@ create table if not exists public.product_reviews (
     check (char_length(btrim(comment)) between 5 and 500),
   purchase_confirmed boolean not null default false
     check (purchase_confirmed),
-  status text not null default 'pending'
+  status text not null default 'approved'
     check (status in ('pending', 'approved', 'rejected')),
   created_at timestamptz not null default now()
 );
 
 alter table public.product_reviews enable row level security;
+alter table public.product_reviews alter column status set default 'approved';
 
 revoke all on public.product_reviews from anon, authenticated;
 grant select, insert on public.product_reviews to anon, authenticated;
@@ -26,12 +27,13 @@ create policy "Anyone can read approved product reviews"
   using (status = 'approved');
 
 drop policy if exists "Visitors can submit reviews for moderation" on public.product_reviews;
-create policy "Visitors can submit reviews for moderation"
+drop policy if exists "Visitors can publish product reviews" on public.product_reviews;
+create policy "Visitors can publish product reviews"
   on public.product_reviews
   for insert
   to anon, authenticated
   with check (
-    status = 'pending'
+    status = 'approved'
     and purchase_confirmed = true
     and rating between 1 and 5
     and char_length(btrim(comment)) between 5 and 500

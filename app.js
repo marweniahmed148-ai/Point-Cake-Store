@@ -387,11 +387,11 @@ const translations = {
     reviewRatingLabel: "التقييم", reviewRatingChoose: "اختر التقييم",
     reviewNameLabel: "اسم العرض (اختياري)", reviewCommentLabel: "اكتب تقييمك",
     reviewPurchaseConfirm: "أؤكد أنني اشتريت هذا المنتج.",
-    submitReview: "إرسال التقييم للمراجعة",
+    submitReview: "نشر التقييم",
     reviewLoading: "جارٍ تحميل التقييمات...",
     reviewSetupNeeded: "تعذر تحميل التقييمات. تأكد من تنفيذ ملف supabase/reviews-schema.sql في Supabase.",
     reviewLoadFailed: "تعذر تحميل التقييمات الآن. حاول مرة أخرى لاحقًا.",
-    reviewSubmitSuccess: "وصل تقييمك، وسيظهر بعد مراجعته.",
+    reviewSubmitSuccess: "تم نشر تقييمك مباشرة.",
     reviewSubmitFailed: "تعذر إرسال التقييم. حاول مرة أخرى لاحقًا.",
     reviewAnonymous: "عميل"
   },
@@ -444,11 +444,11 @@ const translations = {
     reviewRatingLabel: "Rating", reviewRatingChoose: "Choose a rating",
     reviewNameLabel: "Display name (optional)", reviewCommentLabel: "Write your review",
     reviewPurchaseConfirm: "I confirm that I purchased this product.",
-    submitReview: "Submit review for moderation",
+    submitReview: "Publish review",
     reviewLoading: "Loading reviews...",
     reviewSetupNeeded: "Unable to load reviews. Make sure supabase/reviews-schema.sql has been run in Supabase.",
     reviewLoadFailed: "Unable to load reviews right now. Please try again later.",
-    reviewSubmitSuccess: "Your review was received and will appear after moderation.",
+    reviewSubmitSuccess: "Your review has been published.",
     reviewSubmitFailed: "Unable to submit your review. Please try again later.",
     reviewAnonymous: "Customer"
   }
@@ -849,7 +849,7 @@ reviewForm.addEventListener("submit", async (event) => {
     display_name: String(form.get("displayName")).trim() || text("reviewAnonymous"),
     comment: String(form.get("comment")).trim(),
     purchase_confirmed: form.get("purchaseConfirmed") === "on",
-    status: "pending"
+    status: "approved"
   };
   const submitButton = reviewForm.querySelector("[type='submit']");
   submitButton.disabled = true;
@@ -863,6 +863,7 @@ reviewForm.addEventListener("submit", async (event) => {
     reviewForm.reset();
     reviewFormStatus.hidden = false;
     reviewFormStatus.textContent = text("reviewSubmitSuccess");
+    await loadApprovedReviews();
   } catch (error) {
     reviewFormStatus.hidden = false;
     reviewFormStatus.textContent = error.message.includes("(404)") || error.message.includes("(400)")
