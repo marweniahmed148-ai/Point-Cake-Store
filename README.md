@@ -16,6 +16,18 @@ The storefront shows the cake catalog and sends order details to the business Wh
 
 This is a static first version: selected reference photos are not uploaded automatically. Customers are reminded to attach their image in the WhatsApp chat. Bank-transfer details and payment processing have not been configured.
 
+## Supabase product reviews
+
+The storefront connects to Supabase using the public project URL and publishable key in `supabase-config.js`. A publishable key is intended for browser use; never put a `service_role` or secret key in this file.
+
+To enable reviews:
+
+1. In the Supabase SQL Editor, run `supabase/reviews-schema.sql`.
+2. Deploy the updated static site.
+3. Review submitted entries in the Supabase Table Editor (`product_reviews`) and change `status` from `pending` to `approved` to publish them. Set abusive entries to `rejected`.
+
+Visitors can read only approved reviews. New entries must confirm a purchase and are stored as pending; the confirmation is self-reported, not independently verified by the current WhatsApp-only order flow. Reviews are text-only and do not upload files to Supabase Storage.
+
 ## Product photos
 
 The logo and Red Velvet image currently live in `assets/`. The remaining cake photos should be added when their original image files are available.

@@ -8,6 +8,7 @@
     <title>Point Cake | كيك يفرح مناسبتك</title>
     <link rel="icon" href="assets/point-cake-logo.jpeg" type="image/jpeg">
     <link rel="stylesheet" href="styles.css">
+    <script src="supabase-config.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -80,6 +81,7 @@
           <p class="section-description" data-i18n="menuDescription">اختار كيكتك وحجمها، ونرتب التفاصيل معك عبر واتساب.</p>
         </div>
         <div class="product-grid" id="product-grid" aria-live="polite"></div>
+        <p id="reviews-status" class="reviews-status" role="status" hidden></p>
       </section>
 
       <section class="custom-banner section-shell" id="custom">
@@ -158,6 +160,51 @@
         <p class="price-note" data-i18n="priceNote">سعر الحجم الكبير النهائي (120–145 ريال) يتأكد بعد الاتفاق على التزيين.</p>
         <button class="button submit-order" type="submit" data-i18n="sendOrder">أرسل الطلب عبر واتساب</button>
       </form>
+    </dialog>
+
+    <dialog class="review-dialog" id="review-dialog" aria-labelledby="review-dialog-title">
+      <div class="review-dialog-content">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow" data-i18n="reviewsEyebrow">آراء العملاء</p>
+            <h2 id="review-dialog-title" data-i18n="reviewsTitle">تقييم المنتج</h2>
+          </div>
+          <button class="close-dialog" type="button" id="close-review-dialog" aria-label="Close">×</button>
+        </div>
+        <p id="review-product-name" class="review-product-name"></p>
+        <div id="product-reviews" class="product-reviews" aria-live="polite"></div>
+        <p id="review-form-status" class="review-form-status" role="status" hidden></p>
+        <form id="review-form">
+          <label>
+            <span data-i18n="reviewRatingLabel">التقييم</span>
+            <select name="rating" required>
+              <option value="" data-i18n="reviewRatingChoose">اختر التقييم</option>
+              <option value="5">5 ★</option>
+              <option value="4">4 ★</option>
+              <option value="3">3 ★</option>
+              <option value="2">2 ★</option>
+              <option value="1">1 ★</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="reviewNameLabel">اسم العرض (اختياري)</span>
+            <input name="displayName" maxlength="40" autocomplete="nickname">
+          </label>
+          <label>
+            <span data-i18n="reviewCommentLabel">اكتب تقييمك</span>
+            <textarea name="comment" rows="4" minlength="5" maxlength="500" required></textarea>
+          </label>
+          <label class="purchase-confirmation">
+            <input name="purchaseConfirmed" type="checkbox" required>
+            <span data-i18n="reviewPurchaseConfirm">أؤكد أنني اشتريت هذا المنتج.</span>
+          </label>
+          <label class="review-honeypot" aria-hidden="true">
+            <span>Website</span>
+            <input name="website" tabindex="-1" autocomplete="off">
+          </label>
+          <button class="button submit-order" type="submit" data-i18n="submitReview">إرسال التقييم للمراجعة</button>
+        </form>
+      </div>
     </dialog>
   </body>
 </html>

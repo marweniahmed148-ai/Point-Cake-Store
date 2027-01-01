@@ -380,7 +380,20 @@ const translations = {
     spongePink: "وردي",
     spongeBlue: "أزرق",
     labelDrawingColors: "ألوان الرسم (حتى 5 ألوان)",
-    drawingColorsPlaceholder: "اكتب الألوان الخمس التي تريدها"
+    drawingColorsPlaceholder: "اكتب الألوان الخمس التي تريدها",
+    reviewsEyebrow: "آراء العملاء", reviewsTitle: "تقييم المنتج",
+    rateProduct: "أضف تقييمًا", reviewsCount: "التقييمات",
+    noReviews: "لا توجد تقييمات منشورة لهذا المنتج بعد.",
+    reviewRatingLabel: "التقييم", reviewRatingChoose: "اختر التقييم",
+    reviewNameLabel: "اسم العرض (اختياري)", reviewCommentLabel: "اكتب تقييمك",
+    reviewPurchaseConfirm: "أؤكد أنني اشتريت هذا المنتج.",
+    submitReview: "إرسال التقييم للمراجعة",
+    reviewLoading: "جارٍ تحميل التقييمات...",
+    reviewSetupNeeded: "تعذر تحميل التقييمات. تأكد من تنفيذ ملف supabase/reviews-schema.sql في Supabase.",
+    reviewLoadFailed: "تعذر تحميل التقييمات الآن. حاول مرة أخرى لاحقًا.",
+    reviewSubmitSuccess: "وصل تقييمك، وسيظهر بعد مراجعته.",
+    reviewSubmitFailed: "تعذر إرسال التقييم. حاول مرة أخرى لاحقًا.",
+    reviewAnonymous: "عميل"
   },
   en: {
     announcement: "Delivery across Buraydah for SAR 15 | Order at least one day ahead",
@@ -424,7 +437,20 @@ const translations = {
     spongePink: "Pink",
     spongeBlue: "Blue",
     labelDrawingColors: "Drawing colors (up to 5)",
-    drawingColorsPlaceholder: "Enter the five colors you want"
+    drawingColorsPlaceholder: "Enter the five colors you want",
+    reviewsEyebrow: "Customer reviews", reviewsTitle: "Product reviews",
+    rateProduct: "Add a review", reviewsCount: "Reviews",
+    noReviews: "No published reviews for this product yet.",
+    reviewRatingLabel: "Rating", reviewRatingChoose: "Choose a rating",
+    reviewNameLabel: "Display name (optional)", reviewCommentLabel: "Write your review",
+    reviewPurchaseConfirm: "I confirm that I purchased this product.",
+    submitReview: "Submit review for moderation",
+    reviewLoading: "Loading reviews...",
+    reviewSetupNeeded: "Unable to load reviews. Make sure supabase/reviews-schema.sql has been run in Supabase.",
+    reviewLoadFailed: "Unable to load reviews right now. Please try again later.",
+    reviewSubmitSuccess: "Your review was received and will appear after moderation.",
+    reviewSubmitFailed: "Unable to submit your review. Please try again later.",
+    reviewAnonymous: "Customer"
   }
 };
 
@@ -442,6 +468,14 @@ const spongeColorField = document.querySelector("#sponge-color-field");
 const spongeColorSelect = document.querySelector("#sponge-color-select");
 const drawingColorsField = document.querySelector("#drawing-colors-field");
 const drawingColorsInput = document.querySelector("#drawing-colors");
+const reviewDialog = document.querySelector("#review-dialog");
+const reviewProductName = document.querySelector("#review-product-name");
+const productReviews = document.querySelector("#product-reviews");
+const reviewForm = document.querySelector("#review-form");
+const reviewFormStatus = document.querySelector("#review-form-status");
+const reviewsStatus = document.querySelector("#reviews-status");
+let approvedReviews = [];
+let currentReviewProduct = null;
 
 function text(key) {
   return translations[language][key];
@@ -457,6 +491,101 @@ function productOrderName(product) {
 
 function sizeName(size) {
   return size[language];
+}
+
+function reviewText(review) {
+  const item = document.createElement("article");
+  item.className = "review-item";
+  const heading = document.createElement("div");
+  heading.className = "review-item-heading";
+  const name = document.createElement("strong");
+  name.textContent = review.display_name;
+  const stars = document.createElement("span");
+  stars.className = "review-stars";
+  stars.textContent = `${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}`;
+  stars.setAttribute("aria-label", `${review.rating} / 5`);
+  heading.append(name, stars);
+  const comment = document.createElement("p");
+  comment.textContent = review.comment;
+  item.append(heading, comment);
+  return item;
+}
+
+async function requestReviews(path, options = {}) {
+  const config = window.POINT_CAKE_SUPABASE;
+  if (!config?.url || !config?.publishableKey) {
+    throw new Error("Supabase configuration is missing.");
+  }
+  const response = await fetch(`${config.url.replace(/\/+$/, "")}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: config.publishableKey,
+      Authorization: `Bearer ${config.publishableKey}`,
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...options.headers
+    }
+  });
+  if (!response.ok) {
+    throw new Error(`Supabase request failed (${response.status}).`);
+  }
+  if (options.method === "POST") return null;
+  if (response.status === 204 || response.headers.get("content-length") === "0") return null;
+  return response.json();
+}
+
+function renderReviewSummary() {
+  productGrid.querySelectorAll(".product-card").forEach((card) => {
+    card.querySelector(".review-summary")?.remove();
+    const productId = card.querySelector("[data-product]")?.dataset.product;
+    const product = products.find((item) => item.id === productId);
+    if (!product) return;
+    const reviews = approvedReviews.filter((review) => review.product_id === productId);
+    const average = reviews.length
+      ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1)
+      : null;
+    const summary = document.createElement("div");
+    summary.className = "review-summary";
+    const rating = document.createElement("strong");
+    rating.textContent = average ? `★ ${average} (${reviews.length})` : "☆☆☆☆☆";
+    const button = document.createElement("button");
+    button.className = "review-open";
+    button.type = "button";
+    button.dataset.reviewProduct = productId;
+    button.textContent = `${text("reviewsCount")} · ${text("rateProduct")}`;
+    summary.append(rating, button);
+    card.querySelector(".product-content").insertBefore(summary, card.querySelector(".product-order"));
+  });
+}
+
+async function loadApprovedReviews() {
+  reviewsStatus.hidden = false;
+  reviewsStatus.textContent = text("reviewLoading");
+  try {
+    const result = await requestReviews("product_reviews?select=product_id,rating,display_name,comment,created_at&status=eq.approved&order=created_at.desc&limit=1000");
+    if (!Array.isArray(result)) throw new Error("Unexpected review response.");
+    approvedReviews = result;
+    reviewsStatus.hidden = true;
+    renderReviewSummary();
+  } catch (error) {
+    reviewsStatus.hidden = false;
+    reviewsStatus.textContent = error.message.includes("(404)") || error.message.includes("(400)")
+      ? text("reviewSetupNeeded")
+      : text("reviewLoadFailed");
+    console.error("Could not load product reviews:", error);
+  }
+}
+
+function renderProductReviews(productId) {
+  productReviews.replaceChildren();
+  const reviews = approvedReviews.filter((review) => review.product_id === productId);
+  if (!reviews.length) {
+    const empty = document.createElement("p");
+    empty.className = "review-empty";
+    empty.textContent = text("noReviews");
+    productReviews.append(empty);
+    return;
+  }
+  reviews.forEach((review) => productReviews.append(reviewText(review)));
 }
 
 function renderProducts() {
@@ -531,6 +660,7 @@ function renderProducts() {
         </div>
       </article>`;
   }).join("");
+  renderReviewSummary();
 }
 
 function renderOptions() {
@@ -677,11 +807,71 @@ document.querySelector("#language-toggle").addEventListener("click", () => {
   });
   renderProducts();
   renderOptions();
+  if (currentReviewProduct) {
+    reviewProductName.textContent = productName(currentReviewProduct);
+    renderProductReviews(currentReviewProduct.id);
+  }
 });
 
 productGrid.addEventListener("click", (event) => {
+  const reviewButton = event.target.closest("[data-review-product]");
+  if (reviewButton) {
+    currentReviewProduct = products.find((item) => item.id === reviewButton.dataset.reviewProduct);
+    if (!currentReviewProduct) return;
+    reviewProductName.textContent = productName(currentReviewProduct);
+    reviewForm.reset();
+    reviewFormStatus.hidden = true;
+    renderProductReviews(currentReviewProduct.id);
+    reviewDialog.showModal();
+    return;
+  }
   const button = event.target.closest("[data-product]");
   if (button) openOrder(button.dataset.product);
+});
+
+document.querySelector("#close-review-dialog").addEventListener("click", () => reviewDialog.close());
+reviewDialog.addEventListener("click", (event) => {
+  if (event.target === reviewDialog) reviewDialog.close();
+});
+
+reviewForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!currentReviewProduct) return;
+  const form = new FormData(reviewForm);
+  if (form.get("website")) {
+    reviewFormStatus.hidden = false;
+    reviewFormStatus.textContent = text("reviewSubmitFailed");
+    return;
+  }
+  const payload = {
+    product_id: currentReviewProduct.id,
+    rating: Number(form.get("rating")),
+    display_name: String(form.get("displayName")).trim() || text("reviewAnonymous"),
+    comment: String(form.get("comment")).trim(),
+    purchase_confirmed: form.get("purchaseConfirmed") === "on",
+    status: "pending"
+  };
+  const submitButton = reviewForm.querySelector("[type='submit']");
+  submitButton.disabled = true;
+  reviewFormStatus.hidden = true;
+  try {
+    await requestReviews("product_reviews", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify(payload)
+    });
+    reviewForm.reset();
+    reviewFormStatus.hidden = false;
+    reviewFormStatus.textContent = text("reviewSubmitSuccess");
+  } catch (error) {
+    reviewFormStatus.hidden = false;
+    reviewFormStatus.textContent = error.message.includes("(404)") || error.message.includes("(400)")
+      ? text("reviewSetupNeeded")
+      : text("reviewSubmitFailed");
+    console.error("Could not submit product review:", error);
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
 document.querySelector("#custom-order").addEventListener("click", () => openOrder());
@@ -780,3 +970,4 @@ document.querySelector("#year").textContent = new Date().getFullYear();
 renderProducts();
 renderOptions();
 setDateMinimum();
+loadApprovedReviews();
