@@ -36,6 +36,15 @@ const products = [
     enDescription: "A mini box containing 10 cupcakes"
   },
   {
+    id: "lunch-box-cake",
+    ar: "لإنش بوك",
+    en: "Lunch Box Cake",
+    image: "assets/lunch-box-cake.jpeg",
+    price: 42,
+    arDescription: "كيكة تكفي شخصًا واحدًا",
+    enDescription: "A cake serving one person"
+  },
+  {
     id: "raspberry-velvet",
     ar: "Raspberry Velvet",
     en: "Raspberry Velvet",
@@ -207,6 +216,15 @@ const cupcakeFillings = [
   { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" }
 ];
 
+const lunchBoxFillings = [
+  { id: "kinder", ar: "كيندر", en: "Kinder" },
+  { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" },
+  { id: "rocher", ar: "روشيه", en: "Rocher" },
+  { id: "red-velvet", ar: "رد فلفت", en: "Red Velvet" },
+  { id: "vanilla", ar: "فانيليا", en: "Vanilla" },
+  { id: "lemon", ar: "ليمون", en: "Lemon" }
+];
+
 const cakeAndFlowersFillings = [
   { id: "rocher", ar: "روشيه", en: "Rocher" },
   { id: "chocolate", ar: "شوكولاتة", en: "Chocolate" },
@@ -292,6 +310,7 @@ const fillingProducts = new Set(
 
 const sizes = [
   { id: "mini", ar: "ميني - 10 حبات", en: "Mini - 10 pieces", min: 30, max: 30 },
+  { id: "lunch-box-single", ar: "تكفي شخصًا واحدًا", en: "Serves one person", min: 42, max: 42 },
   { id: "raspberry-18", ar: "مقاس 18 - يكفي 15 شخص", en: "Size 18 - serves 15", min: 165, max: 165 },
   { id: "raspberry-30", ar: "مقاس 30 - يكفي 25 شخص وأكثر", en: "Size 30 - serves 25+", min: 225, max: 225 },
   { id: "raspberry-55", ar: "مقاس 55 - يكفي 40 شخص وأكثر", en: "Size 55 - serves 40+", min: 435, max: 435 },
@@ -445,7 +464,7 @@ function renderProducts() {
     const image = product.image
       ? `<img src="${product.image}" alt="${productName(product)}" loading="lazy">`
       : `<div class="product-placeholder" role="img" aria-label="${productName(product)}"><span class="placeholder-mark">POINT<br>CAKE</span></div>`;
-    const description = product.id === "cupcake"
+    const description = product.id === "cupcake" || product.id === "lunch-box-cake"
       ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
       : product.id === "calendar" || product.id === "comic-party-cake" || product.id === "raspberry-velvet" || product.id.startsWith("queen-cake") || ["comic-cake", "cartoon-cake", "xo-cake", "chosen-cake", "diamond-cake", "tiger-cake", "occasion-cake", "custom-design-2", "cake-and-flowers", "public-security-promotion", "mermaid-cake", "your-creativity", "photo-printer-cake"].includes(product.id)
         ? `<p class="product-description">${language === "ar" ? product.arDescription : product.enDescription}</p>`
@@ -453,6 +472,8 @@ function renderProducts() {
     const price = product.price ? `${product.price} ${text("sar")}` : text("priceSmall");
     const sizePills = product.id === "cupcake"
       ? `<span class="size-pill">${language === "ar" ? "ميني - 10 حبات" : "Mini - 10 pieces"} · ${price}</span>`
+      : product.id === "lunch-box-cake"
+        ? `<span class="size-pill">${language === "ar" ? "تكفي شخصًا واحدًا" : "Serves one person"} · ${price}</span>`
       : product.id.startsWith("queen-cake")
         ? `<span class="size-pill">${language === "ar" ? "18 × 22 سم · يكفي 20–28 شخصًا" : "18 × 22 cm · serves 20–28"} · ${price}</span>`
       : ["comic-cake", "cartoon-cake"].includes(product.id)
@@ -522,7 +543,9 @@ function renderOptions() {
     productSelect.value = selectedProduct;
   }
   let availableSizes;
-  if (productSelect.value === "calendar") {
+  if (productSelect.value === "lunch-box-cake") {
+    availableSizes = sizes.filter((size) => size.id === "lunch-box-single");
+  } else if (productSelect.value === "calendar") {
     availableSizes = sizes.filter((size) => size.id === "birthday-seven");
   } else if (productSelect.value === "comic-party-cake") {
     availableSizes = sizes.filter((size) => size.id === "comic-party-three-tier");
@@ -569,6 +592,7 @@ function renderOptions() {
   if ([...sizeSelect.options].some((option) => option.value === selectedSize)) sizeSelect.value = selectedSize;
   let availableFillings = fillings;
   if (productSelect.value === "cupcake") availableFillings = cupcakeFillings;
+  if (productSelect.value === "lunch-box-cake") availableFillings = lunchBoxFillings;
   if (productSelect.value === "cake-and-flowers") availableFillings = cakeAndFlowersFillings;
   if (productSelect.value === "public-security-promotion") availableFillings = publicSecurityPromotionFillings;
   if (productSelect.value === "mermaid-cake") availableFillings = mermaidCakeFillings;
@@ -698,6 +722,7 @@ orderForm.addEventListener("submit", (event) => {
   const paymentText = form.get("payment") === "transfer" ? text("transfer") : text("cod");
   let availableFillings = fillings;
   if (form.get("product") === "cupcake") availableFillings = cupcakeFillings;
+  if (form.get("product") === "lunch-box-cake") availableFillings = lunchBoxFillings;
   if (form.get("product") === "cake-and-flowers") availableFillings = cakeAndFlowersFillings;
   if (form.get("product") === "public-security-promotion") availableFillings = publicSecurityPromotionFillings;
   if (form.get("product") === "mermaid-cake") availableFillings = mermaidCakeFillings;
