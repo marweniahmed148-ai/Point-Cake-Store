@@ -37,8 +37,8 @@ const products = [
   },
   {
     id: "lunch-box-cake",
-    ar: "لإنش بوك",
-    en: "Lunch Box Cake",
+    ar: "لإنش بوكس",
+    en: "Lunch Box",
     image: "assets/lunch-box-cake.jpeg",
     price: 42,
     arDescription: "كيكة تكفي شخصًا واحدًا",
